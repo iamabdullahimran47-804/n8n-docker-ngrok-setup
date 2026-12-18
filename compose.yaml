@@ -1,0 +1,50 @@
+
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: n8n
+    restart: unless-stopped
+
+    ports:
+      - "5678:5678"
+
+    environment:
+      - N8N_PORT=5678
+      - WEBHOOK_URL=${WEBHOOK_URL}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_PROXY_HOPS=1
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
+      - TZ=${TZ}
+
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+    networks:
+      - automation
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ngrok
+    restart: unless-stopped
+
+    command:
+      - "http"
+      - "n8n:5678"
+      - "--log=stdout"
+
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+
+    depends_on:
+      - n8n
+
+    networks:
+      - automation
+
+volumes:
+  n8n_data:
+
+networks:
+  automation:
+    driver: bridge
